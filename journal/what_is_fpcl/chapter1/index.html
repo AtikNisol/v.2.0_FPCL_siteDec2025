@@ -1,0 +1,202 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Начало пути</title>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: auto;
+        }
+        .grid {
+            display: grid;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(36, 1fr);
+            pointer-events: none;
+        }
+        .grid-cell {
+            border: 1px solid rgba(0, 0, 0, 0);
+            pointer-events: auto;
+            padding: 0;
+            overflow: hidden;
+        }
+        .asset {
+            width: 100%;
+            height: 100%;
+            object-fit: fill;
+            display: block;
+            user-select: none;
+        }
+        .button-asset {
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        .button-asset:active { transform: scale(0.8); }
+        .home-button {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            height: 6vh;
+            pointer-events: none;
+            user-select: none;
+        }
+        .go-home-button {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            z-index: 1000;
+            height: 5vh;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        .go-home-button:hover { transform: scale(1.1); }
+        .go-home-button:active { transform: scale(0.9); }
+
+        .right-buttons {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 10px;
+            z-index: 1000;
+        }
+        .right-buttons img {
+            height: 5vh;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        .right-buttons img:hover { transform: scale(1.1); }
+        .right-buttons img:active { transform: scale(0.9); }
+    </style>
+    </head>
+<body>
+    <!-- New background for Chapter 1 -->
+    <img class="background" src="assets/background.svg" alt="Chapter 1 Background">
+
+    <div class="grid">
+        <script>
+            const grid = document.querySelector('.grid');
+            const background = document.querySelector('.background');
+
+            function adjustGrid() {
+                const bgHeight = background.getBoundingClientRect().height;
+                const bgWidth = background.getBoundingClientRect().width;
+                grid.style.height = `${bgHeight}px`;
+                grid.style.width = `${bgWidth}px`;
+                grid.innerHTML = '';
+
+                const rows = 36; // Chapter 1 grid rows
+                const cols = 8;  // Columns
+                const letters = 'ABCDEFGH';
+
+                for (let row = 1; row <= rows; row++) {
+                    for (let col = 1; col <= cols; col++) {
+                        const cell = document.createElement('div');
+                        cell.className = 'grid-cell';
+                        cell.id = `${letters[col - 1]}${row}`;
+
+                        // Chapter-specific assets
+                        if (cell.id === 'G29') {
+                            const gif = document.createElement('img');
+                            gif.src = 'assets/money.gif';
+                            gif.alt = 'Money';
+                            gif.className = 'asset';
+                            cell.appendChild(gif);
+                        }
+
+                        if (cell.id === 'G8') {
+                            const gif = document.createElement('img');
+                            gif.src = 'assets/pigeon.gif';
+                            gif.alt = 'Pigeon';
+                            gif.className = 'asset';
+                            cell.appendChild(gif);
+                        }
+
+                        if (cell.id === 'E35') {
+                            const btn = document.createElement('img');
+                            btn.src = 'assets/gonext.svg';
+                            btn.alt = 'Go to next chapter';
+                            btn.className = 'asset button-asset';
+                            btn.setAttribute('draggable', 'false');
+                            btn.addEventListener('contextmenu', e => e.preventDefault());
+                            btn.addEventListener('click', () => {
+                                window.location.href = '../chapter2/index.html';
+                            });
+                            cell.appendChild(btn);
+                        }
+
+                        grid.appendChild(cell);
+                    }
+                }
+            }
+
+            window.addEventListener('resize', adjustGrid);
+            window.addEventListener('load', () => {
+                adjustGrid();
+
+                // Chapter page: no warning overlay
+
+                // Sound button logic (UI stays the same)
+                const soundButton = document.getElementById('sound-button');
+                const audio = document.createElement('audio');
+                // Chapter 1 background music
+                audio.src = 'assets/1.mp3';
+                audio.loop = true;
+                audio.volume = 0.5;
+                audio.preload = 'auto';
+
+                const playAudio = () => {
+                    if (!audio.src) return; // no source set yet
+                    audio.play().catch((error) => {
+                        console.error('Audio playback failed:', error);
+                    });
+                };
+
+                soundButton.addEventListener('click', () => {
+                    const showsTurnOn = soundButton.src.includes('soundon.svg');
+                    if (showsTurnOn) {
+                        playAudio();
+                        soundButton.src = 'assets/UI/soundoff.svg';
+                    } else {
+                        audio.pause();
+                        soundButton.src = 'assets/UI/soundon.svg';
+                    }
+                });
+
+                // Map button navigates back to map page
+                const mapButton = document.getElementById('map-button');
+                if (mapButton) {
+                    mapButton.addEventListener('click', () => {
+                        window.location.href = '../map/index.html';
+                    });
+                }
+            });
+        </script>
+    </div>
+
+    <img src="assets/UI/home_button_whatisfpcl.svg" alt="Home Button" class="home-button">
+    <img src="assets/UI/gohome.svg" alt="Go Home Button" class="go-home-button" onclick="window.location.href='../../../main/index.html';">
+
+    <div class="right-buttons">
+        <img src="assets/UI/map.svg" alt="Map Button" id="map-button">
+        <img src="assets/UI/soundon.svg" alt="Sound Button" id="sound-button">
+    </div>
+</body>
+</html>

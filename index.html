@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>СЗСЖ</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: black;
+            overflow: hidden;
+        }
+        #head-image {
+            display: block;
+            margin: 5vh auto 0;
+            width: 50vw; /* Changed to viewport width for scalability */
+            max-width: 500px; /* Added max-width to prevent it from becoming too large */
+            position: relative; /* Ensure it stays in its current position */
+            z-index: 10; /* Place it above the stars */
+        }
+        #center-button {
+            display: block;
+            margin: 20px auto;
+            width: 19.8vw; /* Increased the width by 10% from 18vw to 19.8vw */
+            max-width: 198px; /* Increased the max-width by 10% from 180px to 198px */
+            cursor: pointer;
+            animation: pulse 2s infinite;
+            position: relative; /* Ensure it stays in its current position */
+            z-index: 10; /* Place it above the stars */
+        }
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.2);
+            }
+        }
+        .particle {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            opacity: 0;
+            animation: moveParticle 5s linear infinite, fadeInOut 5s ease-in-out infinite;
+            z-index: 1; /* Ensure stars are behind other elements */
+        }
+        @keyframes moveParticle {
+            from {
+                transform: translate(0, 0);
+            }
+            to {
+                transform: translate(100px, 100px); /* Replace with fixed values */
+            }
+        }
+        @keyframes fadeInOut {
+            0%, 100% {
+                opacity: 0;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <img id="head-image" src="homepage-assets/home_fpcl_logo.svg" alt="FPCL Logo">
+    <img id="center-button" src="homepage-assets/home_button_whatisfpcl.svg" alt="What is FPCL?">
+    <script>
+        const particleCount = 50; // Reduced the number of particles from 100 to 50
+        const particles = [];
+        const body = document.body;
+
+        for (let i = 0; i < particleCount; i++) {
+            const particle = document.createElement('img');
+            particle.src = 'homepage-assets/home_star.svg';
+            particle.className = 'particle';
+            particle.style.left = `${Math.random() * 100}vw`;
+            particle.style.top = `${Math.random() * 100}vh`;
+            particle.style.width = `${10 + Math.random() * 20}px`;
+            particle.style.height = particle.style.width;
+            particle.style.animationDelay = `${Math.random() * 5}s`;
+            body.appendChild(particle);
+            particles.push(particle);
+        }
+
+        // Add navigation functionality to the center button
+        const centerButton = document.getElementById('center-button');
+        centerButton.addEventListener('click', () => {
+            window.location.href = '../journal/what_is_fpcl/map/index.html';
+        });
+    </script>
+</body>
+</html>

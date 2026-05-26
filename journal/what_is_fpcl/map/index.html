@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>What is FPCL</title>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: auto;
+        }
+        .grid {
+            display: grid; /* Ensure grid is visible */
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            grid-template-columns: repeat(8, 1fr); /* 8 columns */
+            grid-template-rows: repeat(24, 1fr); /* Corrected to 24 rows */
+            pointer-events: none; /* Make the grid non-interactive for now */
+        }
+        .grid-cell {
+            /* Make grid cell borders transparent */
+            border: 1px solid rgba(0, 0, 0, 0); /* Fully transparent */
+            pointer-events: auto; /* Allow interaction with assets later */
+            padding: 0; /* Ensure no extra space inside cells */
+            overflow: hidden; /* Prevent assets from affecting cell size */
+        }
+        .asset {
+            width: 100%;
+            height: 100%;
+            object-fit: fill; /* Ensure assets fully cover the cells */
+            display: block; /* Prevent inline elements from adding extra space */
+            user-select: none; /* Prevent selection */
+        }
+        .home-button {
+            position: fixed; /* Stay at the top of the page */
+            top: 0;
+            left: 50%; /* Center horizontally */
+            transform: translateX(-50%); /* Adjust for centering */
+            z-index: 1000; /* Ensure it stays on top */
+            height: 6vh; /* Scalable size */
+            pointer-events: none; /* Make it non-clickable */
+            user-select: none; /* Prevent selection */
+        }
+        .go-home-button {
+            position: fixed; /* Stay fixed in the corner */
+            top: 10px; /* Slight padding from the top */
+            left: 10px; /* Slight padding from the left */
+            z-index: 1000; /* Ensure it stays on top */
+            height: 5vh; /* Small scalable size */
+            cursor: pointer; /* Indicate it is clickable */
+            transition: transform 0.2s ease; /* Smooth hover and click effects */
+        }
+
+        .go-home-button:hover {
+            transform: scale(1.1); /* Slightly bigger on hover */
+        }
+
+        .go-home-button:active {
+            transform: scale(0.9); /* Slightly smaller on click */
+        }
+
+        .right-buttons {
+            position: fixed; /* Stay fixed in the corner */
+            top: 10px; /* Slight padding from the top */
+            right: 10px; /* Slight padding from the right */
+            display: flex; /* Align buttons horizontally */
+            gap: 10px; /* Space between buttons */
+            z-index: 1000; /* Ensure it stays on top */
+        }
+
+        .right-buttons img {
+            height: 5vh; /* Small scalable size */
+            cursor: pointer; /* Indicate they are clickable */
+            transition: transform 0.2s ease; /* Smooth hover and click effects */
+        }
+
+        .right-buttons img:hover {
+            transform: scale(1.1); /* Slightly bigger on hover */
+        }
+
+        .right-buttons img:active {
+            transform: scale(0.9); /* Slightly smaller on click */
+        }
+
+        .gif-animation {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Cover the cell completely */
+            display: block; /* Prevent inline elements from adding extra space */
+        }
+
+        /* Warning container style */
+        #warning-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1000;
+            cursor: pointer;
+        }
+
+        #warning-container img {
+            max-width: 90%;
+            max-height: 90%;
+            width: auto;
+            height: auto;
+        }
+    </style>
+</head>
+<body>
+    <img class="background" src="assets/backgrounds/map_bg.svg" alt="Background SVG"> <!-- Updated background -->
+    <div class="grid">
+        <script>
+            const grid = document.querySelector('.grid');
+            const background = document.querySelector('.background');
+
+            function adjustGrid() {
+                const bgHeight = background.getBoundingClientRect().height;
+                const bgWidth = background.getBoundingClientRect().width;
+                grid.style.height = `${bgHeight}px`;
+                grid.style.width = `${bgWidth}px`;
+                grid.innerHTML = ''; // Clear existing cells
+
+                const rows = 24; // Corrected to 24 rows
+                const cols = 8; // 8 columns
+                const letters = 'ABCDEFGH';
+
+                for (let row = 1; row <= rows; row++) {
+                    for (let col = 1; col <= cols; col++) {
+                        const cell = document.createElement('div');
+                        cell.className = 'grid-cell';
+                        cell.id = `${letters[col - 1]}${row}`; // Chessboard notation
+
+                        // Place buttons in specified cells
+                        const buttonMapping = {
+                            'B2': 'assets/objects/button1.svg',
+                            'G3': 'assets/objects/button2.svg',
+                            'D5': 'assets/objects/button3.svg',
+                            'G6': 'assets/objects/button4.svg',
+                            'D8': 'assets/objects/button5.svg',
+                            'B10': 'assets/objects/button6.svg',
+                            'G11': 'assets/objects/button7.svg',
+                            'C13': 'assets/objects/button8.svg',
+                            'G15': 'assets/objects/button9.svg',
+                            'C17': 'assets/objects/button10.svg',
+                            'F19': 'assets/objects/button11.svg',
+                            'B21': 'assets/objects/button12.svg',
+                            'G22': 'assets/objects/button13.svg'
+                        };
+
+                        const buttonPressMapping = {
+                            'B2': 'assets/objects/button_press1.svg',
+                            'G3': 'assets/objects/button_press2.svg',
+                            'D5': 'assets/objects/button_press3.svg',
+                            'G6': 'assets/objects/button_press4.svg',
+                            'D8': 'assets/objects/button_press5.svg',
+                            'B10': 'assets/objects/button_press6.svg',
+                            'G11': 'assets/objects/button_press7.svg',
+                            'C13': 'assets/objects/button_press8.svg',
+                            'G15': 'assets/objects/button_press9.svg',
+                            'C17': 'assets/objects/button_press10.svg',
+                            'F19': 'assets/objects/button_press11.svg',
+                            'B21': 'assets/objects/button_press12.svg',
+                            'G22': 'assets/objects/button_press13.svg'
+                        };
+
+                        const chapterMapping = {
+                            'B2': '../chapter1/index.html',
+                            'G3': '../chapter2/index.html',
+                            'D5': '../chapter3/index.html',
+                            'G6': '../chapter4/index.html',
+                            'D8': '../chapter5/index.html',
+                            'B10': '../chapter6/index.html',
+                            'G11': '../chapter7/index.html',
+                            'C13': '../chapter8/index.html',
+                            'G15': '../chapter9/index.html',
+                            'C17': '../chapter10/index.html',
+                            'F19': '../chapter11/index.html',
+                            'B21': '../chapter12/index.html',
+                            'G22': '../chapter13/index.html'
+                        };
+
+                        if (buttonMapping[cell.id]) {
+                            const asset = document.createElement('img');
+                            asset.src = buttonMapping[cell.id];
+                            asset.className = 'asset';
+                            asset.setAttribute('draggable', 'false'); // Disable drag-and-drop
+                            asset.addEventListener('contextmenu', e => e.preventDefault()); // Disable right-click
+
+                            // Add click event to briefly change the image, play sound, and navigate
+                            asset.addEventListener('click', () => {
+                                const originalSrc = buttonMapping[cell.id];
+                                asset.src = buttonPressMapping[cell.id]; // Change to specific pressed image
+
+                                // Play sound effect
+                                const audio = new Audio('assets/sounds/button-click.mp3');
+                                audio.play();
+
+                                setTimeout(() => {
+                                    asset.src = originalSrc; // Revert to initial image after 100ms
+                                    window.location.href = chapterMapping[cell.id]; // Navigate to chapter
+                                }, 100);
+                            });
+
+                            cell.appendChild(asset);
+                        }
+
+                        // Add GIF animation to cell A11
+                        if (cell.id === 'A11') {
+                            const gif = document.createElement('img');
+                            gif.src = 'assets/sprites/holemaker.gif';
+                            gif.alt = 'Holemaker Animation';
+                            gif.className = 'gif-animation';
+                            cell.appendChild(gif);
+                        }
+
+                        // Replace GIF animation in cell G5
+                        if (cell.id === 'G5') {
+                            const gif = document.createElement('img');
+                            gif.src = 'assets/sprites/suslik play.gif';
+                            gif.alt = 'Suslik Play Animation';
+                            gif.className = 'gif-animation';
+                            cell.appendChild(gif);
+                        }
+
+                        grid.appendChild(cell);
+                    }
+                }
+            }
+
+            window.addEventListener('resize', adjustGrid);
+            window.addEventListener('load', () => {
+                adjustGrid();
+
+                // Show warning only if not dismissed before (session persistence)
+                if (!localStorage.getItem('warningDismissed')) {
+                    const warningContainer = document.createElement('div');
+                    warningContainer.id = 'warning-container';
+                    warningContainer.style.position = 'fixed';
+                    warningContainer.style.top = '50%';
+                    warningContainer.style.left = '50%';
+                    warningContainer.style.transform = 'translate(-50%, -50%)';
+                    warningContainer.style.zIndex = '1000';
+                    warningContainer.style.cursor = 'pointer';
+
+                    const warningImage = document.createElement('img');
+                    warningImage.src = 'assets/objects/warning.svg';
+                    warningImage.alt = 'Warning';
+                    warningImage.style.maxWidth = '90%';
+                    warningImage.style.maxHeight = '90%';
+                    warningImage.style.width = 'auto';
+                    warningImage.style.height = 'auto';
+
+                    warningContainer.appendChild(warningImage);
+                    document.body.appendChild(warningContainer);
+
+                    // Close warning on container click
+                    warningContainer.addEventListener('click', () => {
+                        const container = document.getElementById('warning-container');
+                        if (container) {
+                            container.remove();
+                            localStorage.setItem('warningDismissed', 'true');
+                        }
+                    });
+                }
+
+                // Select the sound control button by id for reliability
+                const soundButton = document.getElementById('sound-button');
+
+                // Create audio element for background music
+                const audio = document.createElement('audio');
+                audio.src = 'assets/sounds/mapmusic.mp3';
+                audio.loop = true; // Ensure the music loops continuously
+                audio.volume = 0.5; // Set initial volume (optional)
+                audio.preload = 'auto'; // Preload the audio to ensure it is ready to play
+
+                // Ensure audio is ready to play on user interaction
+                const playAudio = () => {
+                    audio.play().catch((error) => {
+                        console.error('Audio playback failed:', error);
+                    });
+                };
+
+                // Add event listener: icons represent the next action.
+                // If showing soundon.svg, clicking should TURN ON the music.
+                // After turning on, show soundoff.svg (next action would be to turn it off).
+                soundButton.addEventListener('click', () => {
+                    const showsTurnOn = soundButton.src.includes('soundon.svg');
+                    if (showsTurnOn) {
+                        playAudio(); // Start music
+                        soundButton.src = 'assets/UI/soundoff.svg'; // Next action is to turn OFF
+                    } else {
+                        audio.pause(); // Stop music
+                        soundButton.src = 'assets/UI/soundon.svg'; // Next action is to turn ON
+                    }
+                });
+
+                // Select all chapter buttons
+                const chapterButtons = document.querySelectorAll('[id^="chapter"]');
+
+                // Select all SVG buttons
+                const svgButtons = document.querySelectorAll('img[src*="assets/objects/button"]');
+
+                // Create audio element for button click sound
+                const buttonClickAudio = document.createElement('audio');
+                buttonClickAudio.src = 'assets/sounds/button.mp3';
+                buttonClickAudio.preload = 'auto';
+
+                // Add event listener to play sound on button click
+                chapterButtons.forEach(button => {
+                    button.addEventListener('click', () => {
+                        buttonClickAudio.currentTime = 0; // Reset audio to start
+                        buttonClickAudio.play().catch((error) => {
+                            console.error('Button click sound playback failed:', error);
+                        });
+                    });
+                });
+
+                // Add event listener to play sound on SVG button click
+                svgButtons.forEach(button => {
+                    button.addEventListener('click', () => {
+                        buttonClickAudio.currentTime = 0; // Reset audio to start
+                        buttonClickAudio.play().catch((error) => {
+                            console.error('Button click sound playback failed:', error);
+                        });
+                    });
+                });
+
+                // Function to remove the warning container and persist dismissal
+                const hideWarning = () => {
+                    const container = document.getElementById('warning-container');
+                    if (container) {
+                        container.remove();
+                        localStorage.setItem('warningDismissed', 'true');
+                    }
+                };
+
+                // Add event listeners for click and touch events on the document
+                // Attach listeners only if warning has not been dismissed yet
+                if (!localStorage.getItem('warningDismissed')) {
+                    document.addEventListener('click', hideWarning);
+                    document.addEventListener('touchstart', hideWarning);
+                    // Also hide the warning when the user starts scrolling
+                    window.addEventListener('scroll', hideWarning);
+                    window.addEventListener('wheel', hideWarning, { passive: true });
+                    document.addEventListener('touchmove', hideWarning, { passive: true });
+                }
+            });
+        </script>
+    </div>
+
+    <img src="assets/UI/home_button_whatisfpcl.svg" alt="Home Button" class="home-button">
+
+    <img src="assets/UI/gohome.svg" alt="Go Home Button" class="go-home-button" onclick="window.location.href='../../../main/index.html';">
+
+    <div class="right-buttons">
+        <img src="assets/UI/map.svg" alt="Map Button" id="map-button">
+        <img src="assets/UI/soundon.svg" alt="Sound Button" id="sound-button">
+    </div>
+
+    <!-- Removed redundant second sound toggle script; unified in the main load handler above -->
+</body>
+</html>
